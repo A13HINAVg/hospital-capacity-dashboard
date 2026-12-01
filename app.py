@@ -567,19 +567,27 @@ def compute_department_capacity(
             cap_col = cap_in_dim
 
     if cap_col and cap_col in dept_stats.columns:
-        dept_stats["bed_capacity"] = pd.to_numeric(dept_stats[cap_col], errors="coerce").fillna(0)
+        dept_stats["bed_capacity"] = pd.to_numeric(dept_stats[cap_col], errors="coerce").fillna(0.0)
     else:
-        dept_stats["bed_capacity"] = 0
+        dept_stats["bed_capacity"] = 0.0
 
+    safe_beds = dept_stats["bed_capacity"].replace(0, float("nan"))
+    safe_avg = dept_stats["avg_daily_appts"].replace(0, float("nan"))
     dept_stats["load_pct"] = (
-        (dept_stats["avg_daily_appts"] / dept_stats["bed_capacity"].replace(0, pd.NA)) * 100
-    ).astype(float).round(1).fillna(0.0)
+        pd.to_numeric((dept_stats["avg_daily_appts"] / safe_beds) * 100, errors="coerce")
+        .round(1)
+        .fillna(0.0)
+    )
     dept_stats["peak_load_pct"] = (
-        (dept_stats["peak_daily_appts"] / dept_stats["bed_capacity"].replace(0, pd.NA)) * 100
-    ).astype(float).round(1).fillna(0.0)
+        pd.to_numeric((dept_stats["peak_daily_appts"] / safe_beds) * 100, errors="coerce")
+        .round(1)
+        .fillna(0.0)
+    )
     dept_stats["peak_vs_avg"] = (
-        dept_stats["peak_daily_appts"] / dept_stats["avg_daily_appts"].replace(0, pd.NA)
-    ).round(2)
+        pd.to_numeric(dept_stats["peak_daily_appts"] / safe_avg, errors="coerce")
+        .round(2)
+        .fillna(0.0)
+    )
     dept_stats["over_90_flag"] = dept_stats["load_pct"] > 90.0
     dept_stats["status_flag"] = dept_stats["over_90_flag"].map(
         {True: "CRITICAL (>90%)", False: "NORMAL (<=90%)"}
@@ -725,7 +733,7 @@ completed_rate = float(df["_is_completed"].mean()) if len(df) else 0.0
 noshow_rate = float(df["_is_noshow"].mean()) if len(df) else 0.0
 noshow_cancel_rate = float(df["_is_noshow_or_cancel"].mean()) if len(df) else 0.0
 
-if not cap_df.empty and cap_df["bed_capacity"].sum() > 0:
+if not cap_df.empty and dept_col and cap_df["bed_capacity"].sum() > 0:
     total_avg_daily = float(cap_df["avg_daily_appts"].sum())
     total_beds = float(cap_df["bed_capacity"].sum())
     overall_cap_pct = (total_avg_daily / total_beds) * 100.0
@@ -797,7 +805,7 @@ with tab1:
         if dept_col:
             vc = df[dept_col].value_counts()
             insights.append(f"<strong>Busiest unit:</strong> {vc.index[0]} ({int(vc.iloc[0]):,} visits)")
-        if not cap_df.empty:
+        if not cap_df.empty and dept_col:
             top_cap = cap_df.iloc[0]
             insights.append(
                 f"<strong>Highest bed pressure:</strong> {top_cap[dept_col]} at {top_cap['load_pct']:.1f}% avg "
@@ -908,7 +916,7 @@ with tab1:
             )
             c3.plotly_chart(fig_status, width="stretch")
 
-        if not cap_df.empty:
+        if not cap_df.empty and dept_col:
             fig_cap = go.Figure()
             bar_colors = [PALETTE["coral"] if flag else PALETTE["teal"] for flag in cap_df["over_90_flag"]]
             fig_cap.add_trace(
@@ -1160,7 +1168,7 @@ with tab2:
         else:
             st.info("No numeric wait time records found in the current selection.")
 
-        if not cap_df.empty:
+        if not cap_df.empty and dept_col:
             section_header(
                 "Daily Load vs Bed Capacity by Department",
                 "Departments above 90% average daily load relative to bed capacity are highlighted in red",
@@ -1225,11 +1233,12 @@ with tab2:
             doc_tbl = doc_tbl.sort_values("appointments", ascending=False).reset_index(drop=True)
             rename_doc = {
                 doctor_col: "Doctor",
-                dept_col: "Department",
                 "appointments": "Appointments",
                 "avg_wait_min": "Avg Wait (min)",
                 "no_show_rate_pct": "No-Show Rate (%)",
             }
+            if dept_col:
+                rename_doc[dept_col] = "Department"
             doc_display = doc_tbl.rename(columns=rename_doc)
             fmt_map = {"Appointments": "{:,}", "No-Show Rate (%)": "{:.1f}%"}
             if "Avg Wait (min)" in doc_display.columns:
