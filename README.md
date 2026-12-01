@@ -33,7 +33,7 @@ To use a different database: `set HOSPITAL_DB=C:\path\to\hospital_warehouse.db`
 
 ## Features
 
-- **Top Command Banner:** Displays active data date range, last ETL pipeline run time (`pipeline_summary.json`), warehouse source, and active record counts.
+- **Top Command Banner:** Displays active data date range, last warehouse refresh timestamp (`pipeline_summary.json`), warehouse source, and active record counts.
 - **KPI Strip:** Appointments, unique patients, completed rate, no-show / cancelled rate, and Capacity Load vs `bed_capacity` (automatically flagging departments above 90% load in red).
 - **Sidebar Filters:** Date range, department, appointment status, patient age group (`0-17`, `18-35`, `36-55`, `56+`), and patient gender.
 - **Overview Tab:** Auto-computed operational insight strip, monthly appointment volume trend, department volume breakdown, status donut chart, department Capacity Load % vs 90% threshold, and no-show rate by department and by hour of day.

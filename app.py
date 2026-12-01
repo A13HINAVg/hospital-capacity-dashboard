@@ -15,7 +15,7 @@ DB_PATH = Path(os.environ.get("HOSPITAL_DB", BASE_DIR / "data" / "processed" / "
 SUMMARY_PATH = DB_PATH.parent / "pipeline_summary.json"
 
 st.set_page_config(
-    page_title="PulseGrid · Hospital Capacity & Operations",
+    page_title="Hospital Capacity & Operations",
     page_icon="🏥",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -43,7 +43,7 @@ AGE_GROUP_ORDER = ["0-17", "18-35", "36-55", "56+", "Unknown"]
 
 
 def inject_custom_css() -> None:
-    """Inject bespoke PulseGrid architectural healthcare UI CSS."""
+    """Inject architectural healthcare UI CSS."""
     st.markdown(
         """
         <style>
@@ -69,28 +69,6 @@ def inject_custom_css() -> None:
             background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
             border-right: 1px solid #E2E8F0;
         }
-        .sidebar-brand {
-            background: linear-gradient(135deg, #0F172A 0%, #134E4A 100%);
-            color: #FFFFFF;
-            border-radius: 14px;
-            padding: 0.9rem 1rem;
-            margin-bottom: 1rem;
-            box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.45);
-        }
-        .sidebar-brand-title {
-            font-size: 0.95rem;
-            font-weight: 800;
-            letter-spacing: -0.01em;
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .sidebar-brand-sub {
-            font-size: 0.73rem;
-            color: #99F6E4;
-            margin-top: 0.2rem;
-            font-family: 'JetBrains Mono', monospace;
-        }
         .sidebar-section-label {
             font-size: 0.72rem;
             font-weight: 800;
@@ -112,7 +90,7 @@ def inject_custom_css() -> None:
             fill: #CCFBF1 !important;
         }
 
-        /* Hero Command Banner with Animated Pulse Motif */
+        /* Hero Command Banner */
         .hero-banner {
             background: linear-gradient(125deg, #090E1A 0%, #0F2937 46%, #0F766E 100%);
             border-radius: 22px;
@@ -170,7 +148,7 @@ def inject_custom_css() -> None:
             padding: 0.26rem 0.7rem;
             border-radius: 999px;
         }
-        .pulse-dot {
+        .live-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
@@ -656,16 +634,6 @@ if age_col:
 df = raw_df.copy()
 
 # ---------- Sidebar filters ----------
-st.sidebar.markdown(
-    """
-    <div class="sidebar-brand">
-        <div class="sidebar-brand-title">🩺 PulseGrid Analytics</div>
-        <div class="sidebar-brand-sub">WAREHOUSE · READ-ONLY MODE</div>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
-
 st.sidebar.markdown('<div class="sidebar-section-label">Time &amp; Clinic Scope</div>', unsafe_allow_html=True)
 
 if date_col and raw_df[date_col].notna().any():
@@ -732,14 +700,14 @@ st.markdown(
                   stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div class="hero-top-row">
-            <div class="hero-eyebrow">PulseGrid · Hospital Operations Observatory</div>
-            <div class="status-chip"><span class="pulse-dot"></span> WAREHOUSE LIVE</div>
+            <div class="hero-eyebrow">Hospital Operations Observatory</div>
+            <div class="status-chip"><span class="live-dot"></span> WAREHOUSE LIVE</div>
         </div>
         <h1 class="hero-title">🏥 Hospital Capacity &amp; Bottleneck Dashboard</h1>
         <div class="hero-sub">Real-time operational lens across outpatient demand, bed-capacity pressure, wait times, and clinician load.</div>
         <div class="banner-pills">
             <span class="banner-pill">📅 Data Range: <strong>{data_range_label}</strong></span>
-            <span class="banner-pill">⚙️ Last Pipeline Run: <strong>{last_run_label}</strong></span>
+            <span class="banner-pill">⚙️ Last Updated: <strong>{last_run_label}</strong></span>
             <span class="banner-pill">🗄️ Source: <strong>{DB_PATH.name}</strong></span>
             <span class="banner-pill">📊 Filtered Scope: <strong>{len(df):,}</strong> / {len(raw_df):,}</span>
         </div>
@@ -851,7 +819,7 @@ with tab1:
                 x=date_col,
                 y="appointments",
                 markers=True,
-                title="Monthly Appointment Demand Pulse",
+                title="Monthly Appointment Demand",
                 color_discrete_sequence=[PALETTE["teal"]],
             )
             fig_month.update_traces(
