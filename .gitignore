@@ -1,0 +1,14 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv*/
+
+# Raw generated CSVs (regenerated via scripts/01_generate_data.py)
+data/raw/
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/

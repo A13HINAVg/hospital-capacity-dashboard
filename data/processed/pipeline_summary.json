@@ -1,0 +1,41 @@
+{
+  "pipeline_run_utc": "2026-12-01T16:22:42Z",
+  "run_time_seconds": 0.755,
+  "database_path": "data/processed/hospital_warehouse.db",
+  "table_row_counts": {
+    "dim_department": 6,
+    "dim_doctor": 30,
+    "dim_patient": 12500,
+    "fact_appointments": 49994
+  },
+  "rows_removed_during_cleaning": {
+    "dim_department": 0,
+    "dim_doctor": 0,
+    "dim_patient": 15,
+    "fact_appointments": 56
+  },
+  "total_rows_removed": 71,
+  "details": {
+    "dim_department": {
+      "raw_rows": 6,
+      "clean_rows": 6,
+      "rows_removed": 0
+    },
+    "dim_doctor": {
+      "raw_rows": 30,
+      "clean_rows": 30,
+      "rows_removed": 0
+    },
+    "dim_patient": {
+      "raw_rows": 12515,
+      "clean_rows": 12500,
+      "rows_removed": 15,
+      "null_ages_imputed": 20
+    },
+    "fact_appointments": {
+      "raw_rows": 50050,
+      "clean_rows": 49994,
+      "rows_removed": 56
+    }
+  }
+}
