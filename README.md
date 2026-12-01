@@ -38,6 +38,6 @@ To use a different database: `set HOSPITAL_DB=C:\path\to\hospital_warehouse.db`
 - **Sidebar Filters:** Date range, department, appointment status, patient age group (`0-17`, `18-35`, `36-55`, `56+`), and patient gender.
 - **Overview Tab:** Auto-computed operational insight strip, monthly appointment volume trend, department volume breakdown, status donut chart, department Capacity Load % vs 90% threshold, and no-show rate by department and by hour of day.
 - **Capacity & Load Tab:** Weekday × hour appointment heatmap, Wait Time Analysis (`wait_time_minutes` by department and by weekday), daily load vs `bed_capacity` table with `>90%` red row highlighting, and Doctor Workload table (appointments, avg wait, no-show rate).
-- **Explore Tables & Pipeline Tabs:** Browse any warehouse table, export filtered appointments to CSV, and view ETL cleaning stats alongside `pipeline_summary.json`.
+- **Explore Tables Tab:** Browse any warehouse table and export filtered appointments to CSV.
 
 If the database is missing, the app shows setup instructions instead of crashing.

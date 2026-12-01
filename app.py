@@ -334,32 +334,59 @@ def inject_custom_css() -> None:
             font-weight: 700;
         }
 
-        /* Segmented Pill Tabs */
-        div[data-testid="stTabs"] [role="tablist"] {
-            gap: 0.45rem;
-            background: #E9EFF6;
-            padding: 0.36rem;
-            border-radius: 14px;
-            border: 1px solid #DCE5F0;
-            width: fit-content;
-            margin-bottom: 0.85rem;
+        /* Segmented Pill Tabs — Full-Width & Enlarged */
+        [data-testid="stTabs"] [role="tablist"],
+        [data-testid="stTabs"] [data-baseweb="tab-list"] {
+            display: flex !important;
+            width: 100% !important;
+            gap: 0.75rem !important;
+            background: #E6EEF6 !important;
+            padding: 0.55rem !important;
+            border-radius: 16px !important;
+            border: 1px solid #D5E0EC !important;
+            margin-bottom: 1.05rem !important;
         }
-        div[data-testid="stTabs"] button[role="tab"] {
-            border-radius: 10px !important;
-            padding: 0.48rem 1.05rem !important;
+        [data-testid="stTabs"] [role="tab"],
+        [data-testid="stTabs"] [data-baseweb="tab"] {
+            flex: 1 1 0% !important;
+            display: flex !important;
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center !important;
+            border-radius: 12px !important;
+            padding: 0.9rem 1.5rem !important;
+            min-height: 52px !important;
+            height: auto !important;
             font-weight: 700 !important;
-            font-size: 0.88rem !important;
-            color: #475569 !important;
+            font-size: 1.06rem !important;
+            color: #334155 !important;
             border: none !important;
             background: transparent !important;
+            transition: all 0.18s ease !important;
         }
-        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
+        [data-testid="stTabs"] [role="tab"] *,
+        [data-testid="stTabs"] [data-baseweb="tab"] * {
+            font-size: 1.06rem !important;
+            font-weight: 700 !important;
+            color: inherit !important;
+            margin: 0 !important;
+        }
+        [data-testid="stTabs"] [role="tab"]:hover,
+        [data-testid="stTabs"] [data-baseweb="tab"]:hover {
+            background: rgba(255, 255, 255, 0.8) !important;
+            color: #0F172A !important;
+        }
+        [data-testid="stTabs"] [role="tab"][aria-selected="true"],
+        [data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"] {
             background: linear-gradient(135deg, #0F172A 0%, #0F766E 100%) !important;
             color: #FFFFFF !important;
-            box-shadow: 0 4px 12px -4px rgba(15, 118, 110, 0.5) !important;
+            box-shadow: 0 6px 16px -6px rgba(15, 118, 110, 0.55) !important;
         }
-        div[data-testid="stTabs"] div[data-baseweb="tab-highlight"] {
+        [data-testid="stTabs"] [data-baseweb="tab-highlight"],
+        [data-testid="stTabs"] [data-baseweb="tab-border"] {
             display: none !important;
+            height: 0 !important;
+            opacity: 0 !important;
         }
 
         /* Chart & Dataframe Elevated Cards */
@@ -793,7 +820,7 @@ st.markdown(
 if len(df) == 0:
     st.warning("No appointments match the current sidebar filters. Adjust your filter selection to view charts and tables.")
 
-tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Capacity & Load", "Explore tables", "Pipeline"])
+tab1, tab2, tab3 = st.tabs(["Overview", "Capacity & Load", "Explore tables"])
 
 # ---------- TAB 1: Overview ----------
 with tab1:
@@ -1263,39 +1290,3 @@ with tab3:
         "filtered_hospital_appointments.csv",
         mime="text/csv",
     )
-
-# ---------- TAB 4: Pipeline ----------
-with tab4:
-    section_header(
-        "ETL Pipeline Audit & Lineage",
-        "Last execution metrics, cleaning summary, and raw pipeline metadata",
-    )
-    if pipeline_summary:
-        raw_run = str(pipeline_summary.get("pipeline_run_utc", "N/A"))
-        run_short = raw_run.replace("T", " ").replace("Z", "")
-        run_date = run_short.split(" ")[0] if " " in run_short else run_short
-        run_time = f"{run_short.split(' ')[1]} UTC" if " " in run_short else "UTC"
-        p1, p2, p3, p4 = st.columns(4)
-        p1.metric("Last Run Date", run_date, delta=run_time, delta_color="off")
-        p2.metric("Run Duration", f"{pipeline_summary.get('run_time_seconds', 'N/A')}s")
-        p3.metric("Fact Rows Loaded", f"{pipeline_summary.get('table_row_counts', {}).get(fact_name, len(raw_df)):,}")
-        p4.metric("Total Rows Cleaned/Removed", f"{pipeline_summary.get('total_rows_removed', 0):,}")
-
-        details = pipeline_summary.get("details", {})
-        if details:
-            st.subheader("Table Cleaning Summary")
-            summary_rows = [
-                {
-                    "Table": tbl,
-                    "Raw Rows": info.get("raw_rows"),
-                    "Clean Rows Loaded": info.get("clean_rows"),
-                    "Rows Removed": info.get("rows_removed"),
-                }
-                for tbl, info in details.items()
-            ]
-            st.dataframe(pd.DataFrame(summary_rows), width="stretch", hide_index=True)
-
-        with st.expander("Raw pipeline_summary.json", expanded=True):
-            st.json(pipeline_summary)
-    else:
-        st.info(f"`{SUMMARY_PATH.name}` not found.")
